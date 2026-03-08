@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Aile Bütçem Cloud</title>
+  <meta name="theme-color" content="#16a34a">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <h1>Aile Bütçem</h1>
+        <p>Bulut kayıtlı sürüm</p>
+      </div>
+      <div class="top-actions">
+        <button id="installBtn" class="ghost" hidden>Ana Ekrana Ekle</button>
+        <button id="logoutBtn" class="ghost" hidden>Çıkış</button>
+      </div>
+    </header>
+
+    <section id="authScreen" class="card auth-card">
+      <h2>Giriş Yap</h2>
+      <div class="form-grid">
+        <label>E-posta<input id="email" type="email" placeholder="ornek@mail.com"></label>
+        <label>Şifre<input id="password" type="password" placeholder="Şifre"></label>
+        <div class="full actions">
+          <button id="loginBtn" class="primary">Giriş Yap</button>
+          <button id="registerBtn" class="secondary">Hesap Oluştur</button>
+        </div>
+      </div>
+      <p class="muted">İlk kullanımda bir hesap oluştur. Sonra aynı hesapla giriş yap.</p>
+    </section>
+
+    <main id="appScreen" hidden>
+      <section class="summary-grid">
+        <div class="card summary"><span>Bugünkü Gelir</span><strong id="todayIncome">₺0</strong></div>
+        <div class="card summary"><span>Bugünkü Gider</span><strong id="todayExpense">₺0</strong></div>
+        <div class="card summary"><span>Aylık Gelir</span><strong id="monthIncome">₺0</strong></div>
+        <div class="card summary"><span>Aylık Gider</span><strong id="monthExpense">₺0</strong></div>
+        <div class="card summary"><span>Kalan</span><strong id="balance">₺0</strong></div>
+        <div class="card summary"><span>Aylık Hedef</span><strong id="goalView">₺0</strong></div>
+      </section>
+
+      <section class="tabs">
+        <button class="tab active" data-tab="dashboard">Ana Sayfa</button>
+        <button class="tab" data-tab="income">Gelir</button>
+        <button class="tab" data-tab="expense">Gider</button>
+        <button class="tab" data-tab="bills">Faturalar</button>
+        <button class="tab" data-tab="reports">Rapor</button>
+      </section>
+
+      <section id="dashboard" class="tab-panel active">
+        <div class="card">
+          <h2>Gelir / Gider</h2>
+          <canvas id="overviewChart" height="180"></canvas>
+        </div>
+        <div class="card">
+          <h2>Kategori Dağılımı</h2>
+          <canvas id="categoryChart" height="220"></canvas>
+        </div>
+      </section>
+
+      <section id="income" class="tab-panel">
+        <div class="card">
+          <h2>Gelir Ekle</h2>
+          <form id="incomeForm" class="form-grid">
+            <label>Tarih<input type="date" id="incomeDate" required></label>
+            <label>Saat<input type="number" id="incomeHour" min="0" required></label>
+            <label>Dakika<input type="number" id="incomeMinute" min="0" max="59" required></label>
+            <label>Kazanç (₺)<input type="number" id="incomeAmount" min="0" step="0.01" required></label>
+            <label class="full">Not<input type="text" id="incomeNote" placeholder="İsteğe bağlı not"></label>
+            <button class="primary full" type="submit">Gelir Kaydet</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Günlük Toplamlar</h2>
+          <div id="dailyIncomeTotals" class="list"></div>
+        </div>
+        <div class="card">
+          <h2>Gelir Geçmişi</h2>
+          <div id="incomeList" class="list"></div>
+        </div>
+      </section>
+
+      <section id="expense" class="tab-panel">
+        <div class="card">
+          <h2>Gider Ekle</h2>
+          <form id="expenseForm" class="form-grid">
+            <label>Tarih<input type="date" id="expenseDate" required></label>
+            <label>Kategori
+              <select id="expenseCategory" required>
+                <option>Market</option>
+                <option>Fatura</option>
+                <option>Kira</option>
+                <option>Yakıt</option>
+                <option>Sağlık</option>
+                <option>Diğer</option>
+              </select>
+            </label>
+            <label>Tutar (₺)<input type="number" id="expenseAmount" min="0" step="0.01" required></label>
+            <label class="full">Fiş Fotoğrafı<input type="file" id="expenseReceipt" accept="image/*" capture="environment"></label>
+            <label class="full">Not<input type="text" id="expenseNote" placeholder="İsteğe bağlı not"></label>
+            <button class="primary full" type="submit">Gider Kaydet</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Gider Geçmişi</h2>
+          <div id="expenseList" class="list"></div>
+        </div>
+      </section>
+
+      <section id="bills" class="tab-panel">
+        <div class="card">
+          <h2>Fatura Hatırlatma</h2>
+          <form id="billForm" class="form-grid">
+            <label>Fatura Adı<input type="text" id="billName" required></label>
+            <label>Son Ödeme Tarihi<input type="date" id="billDate" required></label>
+            <label>Tutar (₺)<input type="number" id="billAmount" min="0" step="0.01" required></label>
+            <button class="primary full" type="submit">Fatura Kaydet</button>
+          </form>
+          <div class="actions">
+            <button id="notifyBtn" class="secondary">Bildirim İzni</button>
+            <button id="checkBillsBtn" class="secondary">Yaklaşanları Kontrol Et</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Faturalar</h2>
+          <div id="billList" class="list"></div>
+        </div>
+      </section>
+
+      <section id="reports" class="tab-panel">
+        <div class="card">
+          <h2>Aylık Hedef</h2>
+          <form id="goalForm" class="inline-form">
+            <input type="number" id="goalInput" min="0" step="0.01" placeholder="Aylık hedef ₺">
+            <button class="primary" type="submit">Kaydet</button>
+          </form>
+          <p class="muted">Hedefe göre kalan: <strong id="goalRemaining">₺0</strong></p>
+        </div>
+        <div class="card">
+          <h2>Dışa Aktarma</h2>
+          <div class="actions">
+            <button id="exportIncomeBtn" class="secondary">Gelir CSV</button>
+            <button id="exportExpenseBtn" class="secondary">Gider CSV</button>
+            <button id="exportAllBtn" class="secondary">Tüm Kayıtlar CSV</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
